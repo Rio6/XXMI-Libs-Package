@@ -40,14 +40,29 @@ jobs:
           VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/.vcpkg-binary-cache,readwrite"
         run: ./tools/restore-deps.ps1
 
-      - name: Build Debug
+      - name: Fetch DirectStorage import library
         shell: pwsh
-        run: ./tools/build.ps1 -Configuration Debug -SkipDependencyRestore -Rebuild
+        run: ./tools/fetch-dstorage.ps1
 
-      - name: Build Release
+      - name: Generate version header
         shell: pwsh
-        run: ./tools/build.ps1 -Configuration Release -SkipDependencyRestore -Rebuild
+        run: ./tools/generate-version.ps1 -Tag v1.4.5
 
       - name: Build Zip Release
         shell: pwsh
         run: ./tools/build.ps1 -Configuration "Zip Release" -SkipDependencyRestore -Rebuild
+
+      - name: Package DLLs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $files = @(Get-ChildItem './x64/Zip Release' -Filter '*.dll' -File)
+          $files += Get-Item './Dependencies/d3dx.ini'
+          Compress-Archive -Path $files.FullName -DestinationPath XXMI-PACKAGE-v1.4.5-pr59.zip -Force
+
+      - name: Upload package
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: XXMI-PACKAGE-v1.4.5-pr59
+          path: XXMI-PACKAGE-v1.4.5-pr59.zip
+          if-no-files-found: error

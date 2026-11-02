@@ -508,4 +508,8 @@
       <Filter>Build</Filter>
     </ResourceCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="DirectStorageManager.cpp" />
+    <ClInclude Include="DirectStorageManager.h" />
+  </ItemGroup>
 </Project>

@@ -16,6 +16,9 @@
 #include "Override.h"
 #include "Hunting.h"
 #include "ShaderRegex.h"
+#if defined(USING_DIRECTSTORAGE)
+#include "DirectStorageManager.h"
+#endif
 #include "cursor.h"
 #include <chrono>
 
@@ -4770,6 +4773,11 @@ void LoadConfigFile()
 	// [System]
 	LogInfo("[System]\n");
 
+#if defined(USING_DIRECTSTORAGE)
+	DirectStorageManager::SetEnabled(GetIniBool(L"System", L"direct_storage", false, NULL));
+	if (DirectStorageManager::IsEnabled())
+		LogInfo("  direct_storage=1\n");
+#endif
 	// TODO: Enable this by default if wider testing goes well:
 	G->check_foreground_window = GetIniBool(L"System", L"check_foreground_window", false, NULL);
 

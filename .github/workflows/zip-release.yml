@@ -44,6 +44,10 @@ jobs:
           VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/.vcpkg-binary-cache,readwrite"
         run: ./tools/restore-deps.ps1
 
+      - name: Fetch DirectStorage import library
+        shell: pwsh
+        run: ./tools/fetch-dstorage.ps1
+
       - name: Generate version header
         shell: pwsh
         run: ./tools/generate-version.ps1 -VersionFile ./version.h -OutputFile ./version.generated.h -Tag "${{ github.ref_name }}"
